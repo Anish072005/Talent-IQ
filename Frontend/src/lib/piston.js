@@ -1,83 +1,63 @@
-//Piaton api is a service for the code execution
+const JUDGE0_URL = "/judge0";
 
-import { version } from "react";
+export const LANGUAGE_VERSIONS = {
+  javascript: { id: 63,  label: "JavaScript" },
+  python:     { id: 71,  label: "Python 3" },
+  java:       { id: 62,  label: "Java" },
+  cpp:        { id: 54,  label: "C++" },
+  c:          { id: 50,  label: "C" },
+  typescript: { id: 74,  label: "TypeScript" },
+  go:         { id: 60,  label: "Go" },
+  rust:       { id: 73,  label: "Rust" },
+  ruby:       { id: 72,  label: "Ruby" },
+  csharp:     { id: 51,  label: "C#" },
+  kotlin:     { id: 78,  label: "Kotlin" },
+  php:        { id: 68,  label: "PHP" },
+};
 
-const PISTON_API="https://emkc.org/api/v2/piston"
+export async function executeCode(language, code, stdin = "") {
+  try {
+    const langConfig = LANGUAGE_VERSIONS[language];
+    if (!langConfig) {
+      return { success: false, error: `Unsupported language: "${language}"` };
+    }
 
-const LANGUAGE_VERSIONS={
-    javascript:{language:"javascript",verison:"18.15.0"},
-    python:{language:"python",verison:"3.10.0"},
-     java:{language:"java",verison:"15.0.2"}
+    const response = await fetch(
+      `${JUDGE0_URL}/submissions?base64_encoded=false&wait=true`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          language_id: langConfig.id,
+          source_code: code,
+          stdin: stdin,
+        }),
+      }
+    );
 
-}
-/**
- * 
- * @param {string} language -programming language
- * @param {string} code -source code to exceuted
- * @returns {Promise<{success:boolean,output?:string,error?:string}>}
- */
-export async function executeCode(language,code) {
-    try {
-        const languageConfig=LANGUAGE_VERSIONS[language];
-        if(!languageConfig){
-            return{
-                success:false,
-                error:`unsupported language:${language}`
-            }
-        }
-        await fetch(`${PISTON_API}/execute`,{
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json"
-            },
-            body:JSON.stringify({
-                language:languageConfig.language,
-                version:languageConfig.verison,
-                files:[
-                    {
-                        name:`main.${getFileExtension(language)}`,
-                        content:code,
-                    },
-                ],
-            }),
-        });
-        if(!response.ok){
-return {
-    success:false,
-    error:`HTTP error! status:${response.status}`
-}
-        }
+    if (!response.ok) {
+      return { success: false, error: `API error: ${response.status}` };
+    }
 
-        const data= await response.json();
-        const output=data.run.output || ""
-        const stderr=data.run.stderr || ""
+    const result = await response.json();
+    const statusId = result.status?.id;
+    const stdout = result.stdout?.trim() || "";
+    const stderr = result.stderr?.trim() || "";
+    const compileOutput = result.compile_output?.trim() || "";
 
-if(stderr){
+    if (statusId === 6) return { success: false, error: compileOutput || "Compilation Error" };
+    if (statusId === 5) return { success: false, error: "Time Limit Exceeded" };
+    if (statusId >= 7) return { success: false, error: stderr || "Runtime Error" };
+    if (stderr)        return { success: false, output: stdout, error: stderr };
+
     return {
-        success:false,
-        output:output,
-        error:stderr
-    }
-}
-
-return {
-    success:true,
-    output:output || "No output"
-}
-
-    } catch (error) {
-        return{
-            success:false,
-            error:`Failed to execute code:${error.message}`,
-        };
-    }
-}
-
-function getFileExtension(language){
-    const extensions={
-        javascript:"js",
-        python:"py",
-        java:"java",
+      success: true,
+      output: stdout || "✓ Ran successfully (no output)",
     };
-    return extensions[language] || "txt";
+
+  } catch (error) {
+    return { success: false, error: `Network error: ${error.message}` };
+  }
 }
