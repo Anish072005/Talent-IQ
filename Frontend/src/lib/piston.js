@@ -1,4 +1,6 @@
-const JUDGE0_URL = "/judge0";
+const JUDGE0_URL = import.meta.env.DEV 
+  ? "/judge0" 
+  : "https://ce.judge0.com";
 
 export const LANGUAGE_VERSIONS = {
   javascript: { id: 63,  label: "JavaScript" },
