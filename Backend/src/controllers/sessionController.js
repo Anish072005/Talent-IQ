@@ -37,11 +37,7 @@ export async function createSession(req, res) {
 
     res
       .status(201)
-      .json({
-        message: "Session created successfully",
-        sessionId: session._id,
-        callId,
-      });
+      .json({session});
   } catch (error) {
     console.log("Error creating session:", error.message);
     res.status(500).json({ message: "Internal Server Error" });
@@ -51,9 +47,10 @@ export async function getActiveSessions(_, res) {
   try {
     const sessions = await Session.find({ status: "active" })
       .populate("host", "name profileImage email clerkId")
+            .populate("participant", "name profileImage email clerkId")
       .sort({ createdAt: -1 })
       .limit(20);
-    res.status(200).json(sessions);
+    res.status(200).json({sessions});
   } catch (error) {
     console.log("Error in getActiveSessions", error.message);
     res.status(500).json({ message: "Internal Server Error" });
@@ -71,7 +68,7 @@ export async function getMyRecentSessions(req, res) {
       .sort({ createdAt: -1 })
       .limit(20);
 
-    res.status(200).json(sessions);
+    res.status(200).json({sessions});
   } catch (error) {
     console.log("Error in getMyRecentSessions", error.message);
     res.status(500).json({ message: "Internal Server Error" });
