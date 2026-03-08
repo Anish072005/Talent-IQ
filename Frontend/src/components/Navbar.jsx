@@ -1,6 +1,7 @@
 import { UserButton } from "@clerk/clerk-react";
 import { BookOpenIcon, LayoutDashboardIcon, SparklesIcon } from "lucide-react";
 import { Link, useLocation } from "react-router";
+import { sessionApi } from "../api/sessions";
 function Navbar() {
   const location = useLocation();
   console.log(location);

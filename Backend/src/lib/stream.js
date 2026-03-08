@@ -1,7 +1,7 @@
-import pkg from "stream-chat";
+
 import { env } from "./env.js";
 import {StreamClient} from "@stream-io/node-sdk";
-const { StreamChat } = pkg;
+import  { StreamChat }  from "stream-chat"
 
 const apiKey = env.STREAM_API_KEY;
 const apiSecret = env.STREAM_API_SECRET;

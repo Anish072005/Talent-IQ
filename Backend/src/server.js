@@ -17,7 +17,9 @@ const __dirname = path.dirname(__filename);
 //middleware
 app.use(express.json());
 //credentials:true means that the server will allows browser to include  cookies on request.
-app.use(cors({origin:env.CLIENT_URL,credentials:true}));    
+app.use(cors({origin:env.CLIENT_URL,credentials:true}));  
+
+
 app.use(clerkMiddleware()) // Add Clerk middleware to parse authentication information
 
 
