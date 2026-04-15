@@ -5,7 +5,7 @@ import { useSessionById, useJoinSession, useEndSession } from '../hooks/useSessi
 import { PROBLEMS } from '../data/problems'
 import Navbar from '../components/Navbar'
 import CodeEditorPanel from "../components/CodeEditiorPanel"
-import OutputPanel from '../components/OutputPanel'
+import OutputPanel from '../components/Outputpanel'
 import { PanelGroup, PanelResizeHandle, Panel } from 'react-resizable-panels'
 import { getDifficultyBadgeClass } from '../lib/utils'
 import { Loader2Icon, LogOutIcon } from 'lucide-react'
